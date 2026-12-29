@@ -54,12 +54,6 @@ export const metadata: Metadata = {
     description: SITE_CONFIG.shortDescription,
     images: ["/images/hero-industrial.jpg"],
   },
-  verification: {
-    google: SITE_CONFIG.googleVerification || undefined,
-    other: SITE_CONFIG.naverVerification
-      ? { "naver-site-verification": SITE_CONFIG.naverVerification }
-      : undefined,
-  },
   alternates: {
     types: {
       "application/rss+xml": `${SITE_CONFIG.siteUrl}/rss.xml`,
@@ -106,6 +100,18 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        {SITE_CONFIG.googleVerification && (
+          <meta
+            name="google-site-verification"
+            content={SITE_CONFIG.googleVerification}
+          />
+        )}
+        {SITE_CONFIG.naverVerification && (
+          <meta
+            name="naver-site-verification"
+            content={SITE_CONFIG.naverVerification}
+          />
+        )}
         <link
           rel="stylesheet"
           as="style"

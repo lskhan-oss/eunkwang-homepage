@@ -13,7 +13,10 @@ export const SITE_CONFIG = {
   streetAddress: "장안로 343-26",
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   kakaoUrl: (process.env.NEXT_PUBLIC_KAKAO_URL || "").trim(),
-  naverVerification: (process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || "").trim(),
+  naverVerification: (
+    process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION ||
+    "f0b90e130dfd448d91fcf7acfd93460f24689dc8"
+  ).trim(),
   googleVerification: (
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
     "CtioA87mCotLBGimt9Y79x1wwIQ61FwkV9q9FQeoEvk"
