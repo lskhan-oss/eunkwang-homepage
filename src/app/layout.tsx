@@ -8,11 +8,12 @@ import { SITE_CONFIG } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
-    default: `${SITE_CONFIG.name} | 공장기계철거 · 폐기물처리 · 고철·비철금속 매입`,
+    default: `${SITE_CONFIG.name} (${SITE_CONFIG.alternateName}) | 공장기계철거 · 폐기물처리 · 고철·비철금속 매입`,
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.shortDescription,
   keywords: [
+    "은광수지",
     "은광자원",
     "공장철거",
     "기계철거",
@@ -70,9 +71,11 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: SITE_CONFIG.name,
+    alternateName: SITE_CONFIG.alternateName,
     description: SITE_CONFIG.shortDescription,
     url: SITE_CONFIG.siteUrl,
     telephone: SITE_CONFIG.phoneDisplay,
+    sameAs: [SITE_CONFIG.naverBlogUrl],
     address: {
       "@type": "PostalAddress",
       streetAddress: SITE_CONFIG.streetAddress,

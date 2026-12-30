@@ -16,7 +16,7 @@ import { SITE_CONFIG } from "@/lib/site";
 export const metadata: Metadata = {
   title: "회사소개 · 오시는 길",
   description:
-    "경기도 화성시 장안면 기반 은광자원 소개. 공장기계철거, 시설물철거, 고철·비철금속 매입, 폐기물처리 및 자원 재활용 전문.",
+    "경기도 화성시 장안면 기반 은광수지(은광자원) 소개. 공장기계철거, 시설물철거, 고철·비철금속 매입, 폐기물처리 및 자원 재활용 전문.",
 };
 
 const STRENGTHS = [
@@ -83,9 +83,12 @@ export default function AboutPage() {
                 비용과 시간이 불필요하게 늘어나기 쉽습니다.
               </p>
               <p>
-                은광자원은 <strong className="text-slate-900">공장기계·설비철거, 시설물철거,
+                은광수지는 <strong className="text-slate-900">공장기계·설비철거, 시설물철거,
                 고철·비철금속 매입, 공장폐기물 처리 및 자원 재활용</strong>을 하나의 흐름으로
                 연결해, 고객님 현장에 꼭 맞는 합리적이고 안전한 해법을 제안해 드립니다.
+              </p>
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900 sm:text-sm">
+                ※ {SITE_CONFIG.brandRelationNote}
               </p>
             </div>
           </div>
@@ -95,7 +98,7 @@ export default function AboutPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/hero-industrial.jpg"
-                alt="은광자원 산업현장 자원 재활용 이미지"
+                alt="은광수지(은광자원) 산업현장 자원 재활용 이미지"
                 className="aspect-[16/10] w-full object-cover"
               />
             </div>
@@ -107,7 +110,7 @@ export default function AboutPage() {
       <section className="border-y border-slate-200 bg-slate-50 py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="text-center text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            은광자원이 지켜가는 4가지 원칙
+            은광수지가 지켜가는 4가지 원칙
           </h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STRENGTHS.map((item) => {
@@ -147,7 +150,10 @@ export default function AboutPage() {
                     상호명
                   </dt>
                   <dd className="mt-1 text-lg font-extrabold text-slate-900">
-                    {SITE_CONFIG.name}
+                    {SITE_CONFIG.name}{" "}
+                    <span className="text-sm font-semibold text-emerald-700">
+                      (연계 상호: {SITE_CONFIG.alternateName})
+                    </span>
                   </dd>
                 </div>
                 <div>

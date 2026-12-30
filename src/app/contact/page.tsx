@@ -14,7 +14,7 @@ import { SmsQuoteHelper } from "@/components/contact/SmsQuoteHelper";
 export const metadata: Metadata = {
   title: "견적 · 매입 상담",
   description:
-    "은광자원 전화·문자·카카오톡 빠른 상담 안내. 공장철거, 기계철거, 폐기물처리, 고철·비철금속 매입 견적을 10초 문자 견적 도우미로 간편하게 문의하세요.",
+    "은광수지(은광자원) 전화·문자·카카오톡 빠른 상담 안내. 공장철거, 기계철거, 폐기물처리, 고철·비철금속 매입 견적을 10초 문자 견적 도우미로 간편하게 문의하세요.",
 };
 
 interface ContactPageProps {

@@ -8,7 +8,7 @@ import { PostCard } from "@/components/blog/PostCard";
 export const metadata: Metadata = {
   title: "블로그 · 작업일지",
   description:
-    "은광자원의 공장철거, 기계철거, 시설물철거, 고철·비철금속 매입 기준, 폐기물처리 비용 절감 팁 및 현장 소식을 확인하세요.",
+    "은광수지(은광자원)의 공장철거, 기계철거, 시설물철거, 고철·비철금속 매입 기준, 폐기물처리 비용 절감 팁 및 현장 소식을 확인하세요.",
 };
 
 export const dynamic = "force-dynamic";

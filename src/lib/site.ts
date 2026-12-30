@@ -1,8 +1,11 @@
 export const SITE_CONFIG = {
-  name: "은광자원",
+  name: "은광수지",
+  alternateName: "은광자원",
+  brandRelationNote: "은광자원은 은광수지의 고철·비철금속 매입 및 자원순환 연계 상호입니다.",
   tagline: "공장기계·설비철거 · 폐기물처리 · 고철·비철금속 매입 전문",
   shortDescription:
-    "경기도 화성시 장안면 기반 은광자원. 공장기계철거, 생산설비·시설물철거, 폐기물처리 및 자원 재활용, 구리·전선·모터 등 고철·비철금속 매입을 원스톱으로 상담합니다.",
+    "경기도 화성시 장안면 기반 은광수지(은광자원). 공장기계철거, 생산설비·시설물철거, 폐기물처리 및 자원 재활용, 구리·전선·모터 등 고철·비철금속 매입을 원스톱으로 상담합니다.",
+  naverBlogUrl: "https://blog.naver.com/eunkwang2020",
   phoneDisplay: "010-8074-4842",
   phoneHref: "tel:01080744842",
   smsNumber: "01080744842",

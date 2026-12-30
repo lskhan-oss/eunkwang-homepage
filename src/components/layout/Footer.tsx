@@ -23,7 +23,12 @@ export function Footer() {
                 <Recycle className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-lg font-extrabold tracking-tight">{SITE_CONFIG.name}</p>
+                <p className="text-lg font-extrabold tracking-tight">
+                  {SITE_CONFIG.name}{" "}
+                  <span className="text-xs font-semibold text-amber-300">
+                    ({SITE_CONFIG.alternateName})
+                  </span>
+                </p>
                 <p className="text-xs font-medium text-emerald-400">
                   자원 재활용 · 철거 · 금속매입 전문
                 </p>
@@ -31,6 +36,9 @@ export function Footer() {
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
               {SITE_CONFIG.shortDescription}
+            </p>
+            <p className="mt-2 text-xs text-slate-500">
+              ※ {SITE_CONFIG.brandRelationNote}
             </p>
             <div className="mt-5 space-y-2 text-sm">
               <p className="flex items-center gap-2 text-amber-300">
@@ -95,7 +103,9 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} {SITE_CONFIG.name}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {SITE_CONFIG.name} ({SITE_CONFIG.alternateName}). All rights reserved.
+          </p>
           <div className="flex items-center gap-4">
             <Link
               href="/rss.xml"

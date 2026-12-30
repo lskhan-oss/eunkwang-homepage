@@ -99,7 +99,7 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
   const [watermarkStyle, setWatermarkStyle] = useState<"banner" | "badge">(
     "banner"
   );
-  const [brandName, setBrandName] = useState("은광자원");
+  const [brandName, setBrandName] = useState("은광수지");
   const [brandPhone, setBrandPhone] = useState("010-8074-4842");
   const [brandTagline, setBrandTagline] = useState(
     "공장철거 · 폐기물처리 · 고철·비철 매입"
@@ -333,7 +333,7 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
     const url = await uploadImageToSupabase(file);
     if (url) {
       setThumbnailUrl(url);
-      if (!thumbnailAlt) setThumbnailAlt(title || "은광자원 현장 사진");
+      if (!thumbnailAlt) setThumbnailAlt(title || "은광수지 현장 사진");
       setMessage({ type: "success", text: "대표 이미지가 업로드되었습니다." });
     }
     setUploadingThumb(false);
@@ -1051,7 +1051,7 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
                     type="text"
                     value={brandName}
                     onChange={(e) => setBrandName(e.target.value)}
-                    placeholder="은광자원"
+                    placeholder="은광수지"
                     className="w-full rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-bold text-white focus:border-amber-400 focus:outline-none"
                   />
                 </div>

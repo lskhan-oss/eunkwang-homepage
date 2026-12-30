@@ -33,7 +33,7 @@ export default async function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/hero-industrial.jpg"
-          alt="은광자원 공장 설비 철거 및 자원 재활용 현장"
+          alt="은광수지(은광자원) 공장 설비 철거 및 자원 재활용 현장"
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/88 to-slate-900/65" />
@@ -50,12 +50,15 @@ export default async function HomePage() {
               <br />
               <span className="text-amber-400">고철·비철 매입, 폐기물 처리</span>까지
               <br />
-              은광자원이 한 번에
+              은광수지가 한 번에
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
               철거 현장에서 회수되는 구리·알루미늄·스테인리스·폐전선·전기모터 등 금속 자원을
               정직하게 선별·정산하여 <strong>전체 철거 비용 부담을 줄여드립니다.</strong>
+            </p>
+            <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-slate-200">
+              ※ {SITE_CONFIG.brandRelationNote}
             </p>
 
             {/* CTA 버튼 */}
@@ -113,7 +116,7 @@ export default async function HomePage() {
             <div>
               <p className="text-sm font-bold text-emerald-700">CORE SERVICES</p>
               <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                은광자원 주요 사업 분야
+                은광수지 주요 사업 분야
               </h2>
               <p className="mt-2 text-sm text-slate-600 sm:text-base">
                 공장 이전·폐업 정리부터 정기 폐기물 수거, 비철금속 매입까지 현장 맞춤형으로 진행합니다.
@@ -355,7 +358,7 @@ export default async function HomePage() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
             공장기계철거, 시설물철거, 고철·비철 매입, 폐기물 처리까지
-            은광자원이 가장 합리적인 방법을 바로 안내해 드립니다.
+            은광수지(은광자원)가 가장 합리적인 방법을 바로 안내해 드립니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a

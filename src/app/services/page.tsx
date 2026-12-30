@@ -16,7 +16,7 @@ import { PostCard } from "@/components/blog/PostCard";
 export const metadata: Metadata = {
   title: "사업분야 · 취급품목",
   description:
-    "은광자원의 공장기계·설비철거, 시설물·구조물철거, 고철·비철금속 매입·회수, 공장폐기물·산업폐기물 처리 및 자원 재활용 상세 안내.",
+    "은광수지(은광자원)의 공장기계·설비철거, 시설물·구조물철거, 고철·비철금속 매입·회수, 공장폐기물·산업폐기물 처리 및 자원 재활용 상세 안내.",
 };
 
 export const revalidate = 60;

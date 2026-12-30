@@ -26,7 +26,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={src || ""}
-              alt={alt || "은광자원 현장 이미지"}
+              alt={alt || "은광수지 현장 이미지"}
               loading="lazy"
             />
           ),

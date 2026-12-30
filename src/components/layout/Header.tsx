@@ -32,7 +32,7 @@ export function Header() {
               {SITE_CONFIG.name}
             </span>
             <span className="mt-1 text-[11px] font-medium text-emerald-700">
-              철거 · 폐기물 · 금속매입
+              {SITE_CONFIG.alternateName} 연계 · 철거·폐기물·매입
             </span>
           </div>
         </Link>
