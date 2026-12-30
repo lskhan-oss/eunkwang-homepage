@@ -49,6 +49,15 @@ export async function GET(request: Request) {
     }
   }
 
+  if (process.env.VERCEL === "1") {
+    return NextResponse.json({
+      ok: true,
+      isCloud: true,
+      inboxDir: "클라우드(Vercel) 환경 — '직접 사진 올리기'를 사용하세요",
+      files: [],
+    });
+  }
+
   try {
     const { inboxDir, files } = await listInboxImages();
     return NextResponse.json({

@@ -76,7 +76,10 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
   >("preview");
   const [aiBannerMode, setAiBannerMode] = useState<PromoBannerMode>("rotate");
   const [showBannerGallery, setShowBannerGallery] = useState(false);
-  const [photoSource, setPhotoSource] = useState<"inbox" | "direct">("inbox");
+  const [photoSource, setPhotoSource] = useState<"inbox" | "direct">("direct");
+  const photoSourceTouchedRef = useRef(false);
+  const [isDraggingDirect, setIsDraggingDirect] = useState(false);
+  const [isCloudInbox, setIsCloudInbox] = useState(false);
   const [inboxDir, setInboxDir] = useState("c:\\homepage\\이미지\\블로그자동업로드");
   const [inboxFiles, setInboxFiles] = useState<
     Array<{
@@ -136,6 +139,7 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
       if (!res.ok) return;
       const data = (await res.json()) as {
         ok?: boolean;
+        isCloud?: boolean;
         inboxDir?: string;
         files?: Array<{
           filename: string;
@@ -145,6 +149,7 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
         }>;
       };
       if (data.ok) {
+        setIsCloudInbox(Boolean(data.isCloud));
         if (data.inboxDir) setInboxDir(data.inboxDir);
         const list = data.files || [];
         setInboxFiles(list);
@@ -155,6 +160,9 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
           if (validPrev.length > 0) return validPrev;
           return list.slice(0, 3).map((f) => f.filename);
         });
+        if (!photoSourceTouchedRef.current) {
+          setPhotoSource(list.length > 0 ? "inbox" : "direct");
+        }
       }
     } catch {
       // ignore inbox load error on non-local environments
@@ -183,20 +191,71 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
     });
   }
 
-  function handleDirectFilesChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(e.target.files || []).filter((f) =>
+  function appendDirectFiles(fileList: FileList | File[]) {
+    const picked = Array.from(fileList).filter((f) =>
       f.type.startsWith("image/")
     );
-    if (picked.length === 0) return;
+    if (picked.length === 0) {
+      setMessage({
+        type: "error",
+        text: "이미지 파일(JPG, PNG, WebP, GIF)만 선택할 수 있습니다.",
+      });
+      return;
+    }
     setDirectFiles((prev) => {
       const remainingSlots = Math.max(0, 5 - prev.length);
+      if (remainingSlots === 0) {
+        setMessage({
+          type: "error",
+          text: "사진은 한 번에 최대 5장(권장 2~3장)까지 추가할 수 있습니다.",
+        });
+        return prev;
+      }
       const nextAdded = picked.slice(0, remainingSlots).map((file) => ({
         file,
         previewUrl: URL.createObjectURL(file),
       }));
+      if (picked.length > remainingSlots) {
+        setMessage({
+          type: "success",
+          text: `최대 5장까지만 가능해 앞의 ${remainingSlots}장만 추가되었습니다.`,
+        });
+      }
       return [...prev, ...nextAdded];
     });
+  }
+
+  function handleDirectFilesChange(e: React.ChangeEvent<HTMLInputElement>) {
+    if (e.target.files) {
+      appendDirectFiles(e.target.files);
+    }
     e.target.value = "";
+  }
+
+  function handleDirectDrop(e: React.DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingDirect(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      appendDirectFiles(e.dataTransfer.files);
+    }
+  }
+
+  function moveDirectFileToFirst(index: number) {
+    setDirectFiles((prev) => {
+      if (index <= 0 || index >= prev.length) return prev;
+      const next = [...prev];
+      const [picked] = next.splice(index, 1);
+      next.unshift(picked);
+      return next;
+    });
+  }
+
+  function clearDirectFiles() {
+    setDirectFiles((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      return [];
+    });
   }
 
   function removeDirectFile(index: number) {
@@ -728,22 +787,13 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
             <span className="text-xs font-bold text-amber-300">
               2. 현장 사진 자동 편집 & 본문 배치 (권장 2~3장)
             </span>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
-                onClick={() => setPhotoSource("inbox")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  photoSource === "inbox"
-                    ? "bg-amber-400 text-slate-950"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                }`}
-              >
-                <FolderOpen className="h-3.5 w-3.5" />
-                이미지 폴더 ({inboxFiles.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setPhotoSource("direct")}
+                onClick={() => {
+                  photoSourceTouchedRef.current = true;
+                  setPhotoSource("direct");
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   photoSource === "direct"
                     ? "bg-amber-400 text-slate-950"
@@ -752,6 +802,21 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
               >
                 <Upload className="h-3.5 w-3.5" />
                 직접 사진 올리기 ({directFiles.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  photoSourceTouchedRef.current = true;
+                  setPhotoSource("inbox");
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  photoSource === "inbox"
+                    ? "bg-amber-400 text-slate-950"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                PC 폴더 ({inboxFiles.length})
               </button>
             </div>
           </div>
@@ -847,9 +912,28 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
             </div>
           ) : (
             <div className="mt-3 space-y-3">
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-600 bg-slate-900/50 px-4 py-4 text-xs font-bold text-slate-200 transition hover:border-amber-400 hover:text-amber-300">
-                <ImagePlus className="h-4 w-4" />
-                <span>클릭해서 현장 사진 2~3장 선택 (최대 5장, 자동 보정·워터마크 적용)</span>
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingDirect(true);
+                }}
+                onDragLeave={() => setIsDraggingDirect(false)}
+                onDrop={handleDirectDrop}
+                className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
+                  isDraggingDirect
+                    ? "border-amber-400 bg-amber-400/15 text-amber-200"
+                    : "border-slate-500 bg-slate-900/60 text-slate-200 hover:border-amber-400 hover:text-amber-300"
+                }`}
+              >
+                <ImagePlus className="h-6 w-6 text-amber-400" />
+                <span className="text-xs font-extrabold sm:text-sm">
+                  {isDraggingDirect
+                    ? "여기에 사진을 놓으면 바로 추가됩니다!"
+                    : "클릭하거나 현장 사진을 여기로 끌어다 놓으세요 (최대 5장)"}
+                </span>
+                <span className="text-[11px] font-medium text-slate-400">
+                  Vercel · 휴대폰 · 외부 PC 어디서나 작동 · JPG/PNG/WebP/GIF · 자동 보정·워터마크·본문 배치 지원
+                </span>
                 <input
                   type="file"
                   accept="image/*"
@@ -860,35 +944,66 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
               </label>
 
               {directFiles.length > 0 && (
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
-                  {directFiles.map((item, idx) => (
-                    <div
-                      key={`${item.file.name}-${idx}`}
-                      className="relative overflow-hidden rounded-xl border-2 border-amber-400"
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] text-slate-300">
+                    <span>
+                      선택된 사진 <strong className="text-amber-300">{directFiles.length}장</strong>{" "}
+                      (1번이 대표 썸네일, 나머지는 본문 자동 배치)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearDirectFiles}
+                      className="rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:border-red-400 hover:text-red-300"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.previewUrl}
-                        alt={item.file.name}
-                        className="aspect-[16/11] w-full object-cover"
-                      />
-                      <span className="absolute top-1.5 left-1.5 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
-                        {idx === 0 ? "1번 대표" : `${idx + 1}번 본문`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeDirectFile(idx)}
-                        aria-label="사진 제거"
-                        className="absolute top-1.5 right-1.5 rounded-full bg-slate-950/80 p-1 text-white hover:bg-red-600"
+                      전체 비우기
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
+                    {directFiles.map((item, idx) => (
+                      <div
+                        key={`${item.file.name}-${idx}`}
+                        className="group relative overflow-hidden rounded-xl border-2 border-amber-400 bg-slate-900"
                       >
-                        <X className="h-3 w-3" />
-                      </button>
-                      <div className="truncate bg-slate-900/90 px-2 py-1 text-[10px] text-slate-300">
-                        {item.file.name}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.previewUrl}
+                          alt={item.file.name}
+                          className="aspect-[16/11] w-full object-cover"
+                        />
+                        <span className="absolute top-1.5 left-1.5 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950 shadow">
+                          {idx === 0 ? "1번 대표" : `${idx + 1}번 본문`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeDirectFile(idx)}
+                          aria-label="사진 제거"
+                          className="absolute top-1.5 right-1.5 rounded-full bg-slate-950/80 p-1 text-white hover:bg-red-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                        {idx > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => moveDirectFileToFirst(idx)}
+                            className="absolute right-1.5 bottom-7 rounded-md bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-400 hover:text-slate-950"
+                          >
+                            대표로
+                          </button>
+                        )}
+                        <div className="truncate bg-slate-900/90 px-2 py-1 text-[10px] text-slate-300">
+                          {item.file.name}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
+              )}
+
+              {isCloudInbox && (
+                <p className="text-[11px] text-emerald-300/90">
+                  * 현재 온라인(Vercel) 환경입니다. 위 <strong>직접 사진 올리기</strong>로 PC·휴대폰 사진을 바로 선택해 사용하세요.
+                </p>
               )}
             </div>
           )}
