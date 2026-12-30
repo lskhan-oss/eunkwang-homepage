@@ -98,6 +98,22 @@ export function Footer() {
                 <MessageSquare className="h-3.5 w-3.5" />
                 문자 견적
               </Link>
+              <a
+                href={SITE_CONFIG.naverPlaceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/70 bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-900/60"
+              >
+                네이버 지도
+              </a>
+              <a
+                href={SITE_CONFIG.naverBlogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-200 transition hover:bg-slate-800"
+              >
+                네이버 블로그
+              </a>
             </div>
           </div>
         </div>

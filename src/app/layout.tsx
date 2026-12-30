@@ -75,7 +75,8 @@ export default function RootLayout({
     description: SITE_CONFIG.shortDescription,
     url: SITE_CONFIG.siteUrl,
     telephone: SITE_CONFIG.phoneDisplay,
-    sameAs: [SITE_CONFIG.naverBlogUrl],
+    hasMap: SITE_CONFIG.naverPlaceUrl,
+    sameAs: [SITE_CONFIG.naverBlogUrl, SITE_CONFIG.naverPlaceUrl],
     address: {
       "@type": "PostalAddress",
       streetAddress: SITE_CONFIG.streetAddress,
@@ -85,18 +86,64 @@ export default function RootLayout({
     },
     areaServed: [
       "경기도 화성시",
-      "동탄",
-      "향남읍",
-      "팔탄면",
-      "장안면",
+      "화성시 장안면",
+      "화성시 향남읍",
+      "화성시 팔탄면",
+      "화성시 동탄",
+      "화성시 양감면",
+      "화성시 우정읍",
+      "화성시 봉담읍",
+      "화성시 정남면",
+      "화성시 남양읍",
+      "화성시 마도면",
+      "화성시 송산면",
       "평택시",
       "오산시",
       "수원시",
       "용인시",
       "안산시",
       "시흥시",
+      "수도권",
       "대한민국",
     ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "은광수지(은광자원) 주요 서비스",
+      itemListElement: [
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "공장기계·설비철거",
+            description: "노후 생산설비, 프레스, 사출기, 보일러, 배관 해체 및 반출",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "시설물·구조물철거",
+            description: "공장·창고 내부 시설물, 철골 구조물, 파렛트랙·선반 철거 및 원상복구",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "고철·비철금속 회수 및 매입",
+            description: "고철, 구리(동선·동파이프), 알루미늄, 스테인리스, 황동, 폐전선, 전기모터 방문 매입 및 직접 반입",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "공장폐기물·산업폐기물 처리 및 자원 재활용",
+            description: "폐합성수지·폐플라스틱, 사출 불량품, 폐목재·파렛트, 폐비닐·포장재, 혼합폐기물 수거 및 처리",
+          },
+        },
+      ],
+    },
     image: `${SITE_CONFIG.siteUrl}/images/hero-industrial.jpg`,
   };
 

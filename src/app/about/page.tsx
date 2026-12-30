@@ -43,8 +43,9 @@ const STRENGTHS = [
 ];
 
 export default function AboutPage() {
-  const naverMapUrl = `https://map.naver.com/p/search/${encodeURIComponent(SITE_CONFIG.address)}`;
+  const naverMapUrl = SITE_CONFIG.naverPlaceUrl;
   const kakaoMapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(SITE_CONFIG.address)}`;
+  const googleMapsUrl = SITE_CONFIG.googleMapsUrl;
 
   return (
     <>
@@ -226,7 +227,7 @@ export default function AboutPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl bg-[#03C75A] px-5 py-3 text-sm font-extrabold text-white transition hover:brightness-95"
                   >
-                    네이버 지도 열기
+                    네이버 플레이스 열기
                     <ExternalLink className="h-4 w-4" />
                   </a>
                   <a
@@ -236,6 +237,24 @@ export default function AboutPage() {
                     className="inline-flex items-center gap-2 rounded-xl bg-[#FEE500] px-5 py-3 text-sm font-extrabold text-[#191919] transition hover:brightness-95"
                   >
                     카카오맵 열기
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
+                  >
+                    구글 지도 열기
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={SITE_CONFIG.naverBlogUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-5 py-3 text-sm font-bold text-emerald-100 transition hover:bg-emerald-500/30"
+                  >
+                    네이버 공식 블로그
                     <ExternalLink className="h-4 w-4" />
                   </a>
                 </div>

@@ -6,6 +6,8 @@ export const SITE_CONFIG = {
   shortDescription:
     "경기도 화성시 장안면 기반 은광수지(은광자원). 공장기계철거, 생산설비·시설물철거, 폐기물처리 및 자원 재활용, 구리·전선·모터 등 고철·비철금속 매입을 원스톱으로 상담합니다.",
   naverBlogUrl: "https://blog.naver.com/eunkwang2020",
+  naverPlaceUrl: "https://map.naver.com/p/entry/place/6748606",
+  googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("은광수지 경기도 화성시 장안면 장안로 343-26")}`,
   phoneDisplay: "010-8074-4842",
   phoneHref: "tel:01080744842",
   smsNumber: "01080744842",
