@@ -150,12 +150,13 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
-        {SITE_CONFIG.googleVerification && (
+        {SITE_CONFIG.googleVerification.map((token) => (
           <meta
+            key={token}
             name="google-site-verification"
-            content={SITE_CONFIG.googleVerification}
+            content={token}
           />
-        )}
+        ))}
         {SITE_CONFIG.naverVerification && (
           <meta
             name="naver-site-verification"

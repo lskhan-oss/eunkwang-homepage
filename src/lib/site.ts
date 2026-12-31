@@ -24,8 +24,11 @@ export const SITE_CONFIG = {
   ).trim(),
   googleVerification: (
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
-    "CtioA87mCotLBGimt9Y79x1wwIQ61FwkV9q9FQeoEvk"
-  ).trim(),
+    "FDkA14GYnMrJb6ioCKht68mHY7T_VtGrgELqYt1mAmk,CtioA87mCotLBGimt9Y79x1wwIQ61FwkV9q9FQeoEvk"
+  )
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean),
   serviceAreas: [
     "화성 장안면",
     "향남읍",
