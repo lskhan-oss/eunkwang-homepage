@@ -13,6 +13,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const inboxRequestSchema = z.object({
   source: z.literal("inbox"),
@@ -108,6 +109,7 @@ export async function POST(request: Request) {
     let brandPhone: string | undefined;
     let brandTagline: string | undefined;
     let moveToDone = false;
+    let startIndex = 0;
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
@@ -120,6 +122,10 @@ export async function POST(request: Request) {
       const taglineRaw = formData.get("brandTagline");
       if (taglineRaw !== null) {
         brandTagline = String(taglineRaw).trim();
+      }
+      const idxRaw = Number(formData.get("startIndex") || "0");
+      if (Number.isInteger(idxRaw) && idxRaw >= 0 && idxRaw < 10) {
+        startIndex = idxRaw;
       }
 
       const rawFiles = formData.getAll("files");
@@ -212,7 +218,8 @@ export async function POST(request: Request) {
 
     for (let idx = 0; idx < inputs.length; idx++) {
       const item = inputs[idx];
-      const role: "thumbnail" | "body" = idx === 0 ? "thumbnail" : "body";
+      const realIndex = startIndex + idx;
+      const role: "thumbnail" | "body" = realIndex === 0 ? "thumbnail" : "body";
       const edited = await autoEditBlogImage(item.buffer, {
         role,
         autoEnhance,
@@ -222,7 +229,7 @@ export async function POST(request: Request) {
         brandPhone,
         brandTagline,
       });
-      const uploaded = await uploadEditedImage(edited.buffer, idx + 1);
+      const uploaded = await uploadEditedImage(edited.buffer, realIndex + 1);
 
       processed.push({
         url: uploaded.url,

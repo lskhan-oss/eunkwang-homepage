@@ -31,6 +31,73 @@ import { createPostAction, updatePostAction } from "@/app/admin/actions";
 import { MarkdownRenderer } from "@/components/blog/MarkdownRenderer";
 import type { Post, PostStatus } from "@/lib/types";
 
+async function compressPhotoForUpload(file: File): Promise<File> {
+  if (
+    !file.type.startsWith("image/") ||
+    file.type === "image/gif" ||
+    file.size <= 900 * 1024
+  ) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxSide = 1600;
+        let targetW = img.naturalWidth || img.width;
+        let targetH = img.naturalHeight || img.height;
+        if (targetW > maxSide || targetH > maxSide) {
+          if (targetW >= targetH) {
+            targetH = Math.round((targetH * maxSide) / targetW);
+            targetW = maxSide;
+          } else {
+            targetW = Math.round((targetW * maxSide) / targetH);
+            targetH = maxSide;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob || blob.size >= file.size) {
+              resolve(file);
+              return;
+            }
+            const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
+            resolve(
+              new File([blob], `${baseName}.jpg`, {
+                type: "image/jpeg",
+                lastModified: Date.now(),
+              })
+            );
+          },
+          "image/jpeg",
+          0.84
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
 interface PostEditorProps {
   mode: "create" | "edit";
   initialPost?: Post;
@@ -418,30 +485,88 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
         photoSource === "direct" && directFiles.length > 0;
 
       if (hasInboxToProcess || hasDirectToProcess) {
-        setGeneratingPhase(
-          `현장 사진 ${
-            hasInboxToProcess ? selectedInboxFiles.length : directFiles.length
-          }장 자동 편집·워터마크 적용 중...`
-        );
-
-        let imgRes: Response;
         if (hasDirectToProcess) {
-          const fd = new FormData();
-          fd.append("autoEnhance", String(autoEnhanceImages));
-          fd.append("addWatermark", String(addWatermark));
-          fd.append("watermarkStyle", watermarkStyle);
-          fd.append("brandName", brandName);
-          fd.append("brandPhone", brandPhone);
-          fd.append("brandTagline", brandTagline);
-          for (const item of directFiles) {
-            fd.append("files", item.file);
+          const collectedImages: Array<{
+            url: string;
+            previewBase64?: string;
+            mimeType?: string;
+            originalName?: string;
+            role?: string;
+          }> = [];
+
+          for (let i = 0; i < directFiles.length; i++) {
+            setGeneratingPhase(
+              `현장 사진 ${i + 1}/${directFiles.length}장 압축·자동 편집·업로드 중...`
+            );
+            const compressed = await compressPhotoForUpload(directFiles[i].file);
+            const fd = new FormData();
+            fd.append("autoEnhance", String(autoEnhanceImages));
+            fd.append("addWatermark", String(addWatermark));
+            fd.append("watermarkStyle", watermarkStyle);
+            fd.append("brandName", brandName);
+            fd.append("brandPhone", brandPhone);
+            fd.append("brandTagline", brandTagline);
+            fd.append("startIndex", String(i));
+            fd.append("files", compressed);
+
+            const imgRes = await fetch("/api/admin/process-images", {
+              method: "POST",
+              body: fd,
+            });
+            const imgRaw = await imgRes.text();
+            let imgData: {
+              ok?: boolean;
+              error?: string;
+              images?: Array<{
+                url: string;
+                previewBase64?: string;
+                mimeType?: string;
+                originalName?: string;
+                role?: string;
+              }>;
+            } = {};
+            try {
+              imgData = JSON.parse(imgRaw);
+            } catch {
+              imgData = {
+                ok: false,
+                error:
+                  imgRes.status === 413
+                    ? "사진 용량이 너무 큽니다. 해상도를 줄이거나 다른 사진으로 시도해 주세요."
+                    : `이미지 편집 응답 오류 (HTTP ${imgRes.status})`,
+              };
+            }
+
+            if (!imgRes.ok || !imgData.ok || !imgData.images?.[0]) {
+              setMessage({
+                type: "error",
+                text:
+                  imgData.error ||
+                  `${i + 1}번 사진 편집 중 오류가 발생했습니다.`,
+              });
+              return;
+            }
+            collectedImages.push(imgData.images[0]);
           }
-          imgRes = await fetch("/api/admin/process-images", {
-            method: "POST",
-            body: fd,
-          });
+
+          processedImages = collectedImages;
+          setEditedPreviewImages(
+            collectedImages.map((im, i) => ({
+              url: im.url,
+              originalName: im.originalName || `편집 사진 ${i + 1}`,
+              role: i === 0 ? "1번 대표" : `${i + 1}번 본문`,
+            }))
+          );
+          for (const item of directFiles) {
+            URL.revokeObjectURL(item.previewUrl);
+          }
+          setDirectFiles([]);
         } else {
-          imgRes = await fetch("/api/admin/process-images", {
+          setGeneratingPhase(
+            `현장 사진 ${selectedInboxFiles.length}장 자동 편집·워터마크 적용 중...`
+          );
+
+          const imgRes = await fetch("/api/admin/process-images", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -456,53 +581,47 @@ export function PostEditor({ mode, initialPost }: PostEditorProps) {
               moveToDone: moveInboxToDone,
             }),
           });
-        }
 
-        const imgRaw = await imgRes.text();
-        let imgData: {
-          ok?: boolean;
-          error?: string;
-          images?: Array<{
-            url: string;
-            previewBase64?: string;
-            mimeType?: string;
-            originalName?: string;
-            role?: string;
-          }>;
-        } = {};
-        try {
-          imgData = JSON.parse(imgRaw);
-        } catch {
-          imgData = {
-            ok: false,
-            error: `이미지 편집 응답 오류 (HTTP ${imgRes.status})`,
-          };
-        }
-
-        if (!imgRes.ok || !imgData.ok || !imgData.images) {
-          setMessage({
-            type: "error",
-            text: imgData.error || "이미지 자동 편집 중 오류가 발생했습니다.",
-          });
-          return;
-        }
-
-        processedImages = imgData.images;
-        setEditedPreviewImages(
-          imgData.images.map((im, i) => ({
-            url: im.url,
-            originalName: im.originalName || `편집 사진 ${i + 1}`,
-            role: i === 0 ? "1번 대표" : `${i + 1}번 본문`,
-          }))
-        );
-        if (hasInboxToProcess && moveInboxToDone) {
-          void loadInboxFiles();
-        }
-        if (hasDirectToProcess) {
-          for (const item of directFiles) {
-            URL.revokeObjectURL(item.previewUrl);
+          const imgRaw = await imgRes.text();
+          let imgData: {
+            ok?: boolean;
+            error?: string;
+            images?: Array<{
+              url: string;
+              previewBase64?: string;
+              mimeType?: string;
+              originalName?: string;
+              role?: string;
+            }>;
+          } = {};
+          try {
+            imgData = JSON.parse(imgRaw);
+          } catch {
+            imgData = {
+              ok: false,
+              error: `이미지 편집 응답 오류 (HTTP ${imgRes.status})`,
+            };
           }
-          setDirectFiles([]);
+
+          if (!imgRes.ok || !imgData.ok || !imgData.images) {
+            setMessage({
+              type: "error",
+              text: imgData.error || "이미지 자동 편집 중 오류가 발생했습니다.",
+            });
+            return;
+          }
+
+          processedImages = imgData.images;
+          setEditedPreviewImages(
+            imgData.images.map((im, i) => ({
+              url: im.url,
+              originalName: im.originalName || `편집 사진 ${i + 1}`,
+              role: i === 0 ? "1번 대표" : `${i + 1}번 본문`,
+            }))
+          );
+          if (moveInboxToDone) {
+            void loadInboxFiles();
+          }
         }
       }
 
