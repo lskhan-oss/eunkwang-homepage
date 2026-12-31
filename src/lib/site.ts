@@ -20,8 +20,11 @@ export const SITE_CONFIG = {
   kakaoUrl: (process.env.NEXT_PUBLIC_KAKAO_URL || "").trim(),
   naverVerification: (
     process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION ||
-    "f0b90e130dfd448d91fcf7acfd93460f24689dc8"
-  ).trim(),
+    "253ac6c60efaff932337bcdeced868f4d5be7eaf,f0b90e130dfd448d91fcf7acfd93460f24689dc8"
+  )
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean),
   googleVerification: (
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
     "FDkA14GYnMrJb6ioCKht68mHY7T_VtGrgELqYt1mAmk,CtioA87mCotLBGimt9Y79x1wwIQ61FwkV9q9FQeoEvk"

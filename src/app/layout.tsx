@@ -157,12 +157,13 @@ export default function RootLayout({
             content={token}
           />
         ))}
-        {SITE_CONFIG.naverVerification && (
+        {SITE_CONFIG.naverVerification.map((token) => (
           <meta
+            key={token}
             name="naver-site-verification"
-            content={SITE_CONFIG.naverVerification}
+            content={token}
           />
-        )}
+        ))}
         <link
           rel="stylesheet"
           as="style"
